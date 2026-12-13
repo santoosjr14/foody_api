@@ -1,3 +1,4 @@
+
 const express = require('express');
 const cors = require('cors');
 const { ensureDb, sendError } = require('./src/store');
@@ -39,8 +40,8 @@ app.use((err, _req, res, _next) => {
 });
 
 if (require.main === module) {
-  app.listen(PORT, '127.0.0.1', () => {
-    console.log(`foody_api running at http://127.0.0.1:${PORT}/api`);
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`foody_api running on port ${PORT}`);
   });
 }
 
