@@ -1,0 +1,274 @@
+{
+  "info": {
+    "_postman_id": "6f4573ba-7ab8-478b-a608-67c5f22e86ec",
+    "name": "Sonic (foody_api)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Profile",
+          "item": [
+            {
+              "name": "Get profile date",
+              "request": {
+                "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+                "method": "GET",
+                "header": [],
+                "url": { "raw": "{{local}}/profile", "host": ["{{local}}"], "path": ["profile"] }
+              }
+            },
+            {
+              "name": "Update profile date",
+              "request": {
+                "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    { "key": "name", "value": "Heshmat", "type": "text" },
+                    { "key": "email", "value": "Heshmatmath@gmail.com", "type": "text" },
+                    { "key": "phone", "value": "01559333247", "type": "text" },
+                    { "key": "address", "value": "123 Main St Apartment 4A,New York, NY ", "type": "text" }
+                  ]
+                },
+                "url": { "raw": "{{local}}/update-profile", "host": ["{{local}}"], "path": ["update-profile"] }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json", "type": "text" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "name", "value": "Sonic", "type": "text" },
+                { "key": "email", "value": "Sonic@gmail.com", "type": "text" },
+                { "key": "phone", "value": "1065758368", "type": "text" },
+                { "key": "password", "value": "123456789", "type": "text" }
+              ]
+            },
+            "url": { "raw": "{{url}}/register", "host": ["{{url}}"], "path": ["register"] }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.token) {",
+                  "    pm.collectionVariables.set(\"token\", json.data.token);",
+                  "    console.log(\"Token saved:\", json.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"santos@example.com\",\n  \"password\": \"12345678\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{local}}/login", "host": ["{{local}}"], "path": ["login"] }
+          }
+        },
+        {
+          "name": "Log out",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json", "type": "text" }],
+            "url": { "raw": "{{url}}/logout", "host": ["{{url}}"], "path": ["logout"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Category",
+      "item": [
+        {
+          "name": "Get all category",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{url}}/categories", "host": ["{{url}}"], "path": ["categories"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Product",
+      "item": [
+        {
+          "name": "Get product with category and search",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json", "type": "text" }],
+            "url": {
+              "raw": "{{url}}/products",
+              "host": ["{{url}}"],
+              "path": ["products"],
+              "query": [
+                { "key": "name", "value": "Burger", "disabled": true },
+                { "key": "category_id", "value": "1", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get product by id",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json", "type": "text" }],
+            "url": { "raw": "{{url}}/products/1", "host": ["{{url}}"], "path": ["products", "1"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Favorite",
+      "item": [
+        {
+          "name": "Add or remove favourite",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_id\": 1\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{url}}/toggle-favorite", "host": ["{{url}}"], "path": ["toggle-favorite"] }
+          }
+        },
+        {
+          "name": "Get User favorute",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{url}}/favorites", "host": ["{{url}}"], "path": ["favorites"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Product Options",
+      "item": [
+        {
+          "name": "toppings",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{url}}/toppings", "host": ["{{url}}"], "path": ["toppings"] }
+          }
+        },
+        {
+          "name": "side-options",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{url}}/side-options", "host": ["{{url}}"], "path": ["side-options"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Order",
+      "item": [
+        {
+          "name": "Save order",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json", "type": "text" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"product_id\": 1,\n      \"quantity\": 2,\n      \"spicy\": 0.1,\n      \"toppings\": [1, 2, 3],\n      \"side_options\": [1, 2, 3]\n    },\n    {\n      \"product_id\": 3,\n      \"quantity\": 1,\n      \"toppings\": [],\n      \"side_options\": []\n    }\n  ]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{url}}/orders", "host": ["{{url}}"], "path": ["orders"] }
+          }
+        },
+        {
+          "name": "Orders",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{url}}/orders", "host": ["{{url}}"], "path": ["orders"] }
+          }
+        },
+        {
+          "name": "order Details by id",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json", "type": "text" }],
+            "url": { "raw": "{{url}}/orders/4", "host": ["{{url}}"], "path": ["orders", "4"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cart",
+      "item": [
+        {
+          "name": "Add to Cart",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json", "type": "text" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"product_id\": 1,\n      \"quantity\": 2,\n      \"spicy\": 0.1,\n      \"toppings\": [1, 2, 3],\n      \"side_options\": [1, 2, 3]\n    },\n    {\n      \"product_id\": 3,\n      \"quantity\": 1,\n      \"toppings\": [],\n      \"side_options\": []\n    }\n  ]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{local}}/cart/add", "host": ["{{local}}"], "path": ["cart", "add"] }
+          }
+        },
+        {
+          "name": "Get Cart",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{local}}/cart", "host": ["{{local}}"], "path": ["cart"] }
+          }
+        },
+        {
+          "name": "Delete item from cart",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json", "type": "text" }],
+            "url": { "raw": "{{local}}/cart/remove/24", "host": ["{{local}}"], "path": ["cart", "remove", "24"] }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "local", "value": "http://127.0.0.1:8000/api", "type": "string" },
+    { "key": "url", "value": "http://127.0.0.1:8000/api", "type": "string" },
+    { "key": "token", "value": "", "type": "string" }
+  ]
+}
