@@ -97,15 +97,7 @@ router.post('/logout', requireAuth, (req, res) => {
  * GET /api/profile
  */
 router.get('/profile', requireAuth, (req, res) => {
-  const db = readDb();
-  const paymentMethods = (db.payment_methods || [])
-    .filter((method) => method.user_id === req.user.id)
-    .map(({ user_id, ...method }) => method);
-
-  return sendSuccess(res, 'Profile retrieved', {
-    ...sanitizeUser(req.user),
-    payment_methods: paymentMethods,
-  });
+  return sendSuccess(res, 'Profile retrieved', sanitizeUser(req.user));
 });
 
 /**

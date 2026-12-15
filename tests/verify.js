@@ -40,36 +40,6 @@ async function run() {
     assert.equal(res.status, 200);
     body = await res.json();
     assert.equal(body.data.email, 'santos@example.com');
-    assert.ok(Array.isArray(body.data.payment_methods));
-
-    // 2b. Payment methods are scoped to the authenticated user.
-    res = await fetch(`${baseUrl}/payment-methods`, { headers: authHeader });
-    assert.equal(res.status, 200);
-    body = await res.json();
-    assert.deepEqual(body.data, []);
-
-    res = await fetch(`${baseUrl}/payment-methods`, {
-      method: 'POST',
-      headers: { ...authHeader, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        brand: 'Visa',
-        last_four: '0505',
-        cardholder_name: 'Santos',
-        expiry_month: 12,
-        expiry_year: 2028,
-      }),
-    });
-    assert.equal(res.status, 201);
-    body = await res.json();
-    const paymentMethodId = body.data.id;
-    assert.equal(body.data.last_four, '0505');
-    assert.equal(body.data.is_default, true);
-
-    res = await fetch(`${baseUrl}/profile`, { headers: authHeader });
-    assert.equal(res.status, 200);
-    body = await res.json();
-    assert.equal(body.data.payment_methods.length, 1);
-    assert.equal(body.data.payment_methods[0].last_four, '0505');
 
     // 3. POST /update-profile (multipart/form-data + image file)
     const updateForm = new FormData();
@@ -195,13 +165,6 @@ async function run() {
     assert.equal(res.status, 200);
     body = await res.json();
     assert.equal(body.data.id, 4);
-
-    // 10b. DELETE payment method
-    res = await fetch(`${baseUrl}/payment-methods/${paymentMethodId}`, {
-      method: 'DELETE',
-      headers: authHeader,
-    });
-    assert.equal(res.status, 200);
 
     // 11. POST /logout & verify token is revoked
     res = await fetch(`${baseUrl}/logout`, {

@@ -9,7 +9,6 @@ const catalogRoutes = require('./src/routes/catalog.routes');
 const favoriteRoutes = require('./src/routes/favorite.routes');
 const cartRoutes = require('./src/routes/cart.routes');
 const orderRoutes = require('./src/routes/order.routes');
-const paymentRoutes = require('./src/routes/payment.routes');
 
 const PORT = Number(process.env.PORT) || 8000;
 
@@ -30,7 +29,6 @@ app.use('/api', catalogRoutes);
 app.use('/api', favoriteRoutes);
 app.use('/api', cartRoutes);
 app.use('/api', orderRoutes);
-app.use('/api', paymentRoutes);
 
 app.use('/api', (_req, res) => {
   return sendError(res, 'Endpoint not found', 404);

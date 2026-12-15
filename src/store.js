@@ -52,7 +52,6 @@ function createSeedData() {
       },
     ],
     tokens: [],
-    payment_methods: [],
     categories: [
       { id: 1, name: 'Burgers', image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400' },
       { id: 2, name: 'Chicken', image: 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=400' },
