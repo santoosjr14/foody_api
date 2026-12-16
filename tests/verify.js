@@ -7,6 +7,10 @@ const { ensureDb } = require('../src/store');
 const DB_PATH = path.join(__dirname, '..', 'data', 'db.json');
 
 async function run() {
+  const existingDbBackup = fs.existsSync(DB_PATH)
+    ? fs.readFileSync(DB_PATH, 'utf8')
+    : null;
+
   // Start from clean seeded DB
   if (fs.existsSync(DB_PATH)) {
     fs.unlinkSync(DB_PATH);
@@ -40,12 +44,14 @@ async function run() {
     assert.equal(res.status, 200);
     body = await res.json();
     assert.equal(body.data.email, 'santos@example.com');
+    assert.ok('visa' in body.data, 'Expected visa field in profile data');
 
     // 3. POST /update-profile (multipart/form-data + image file)
     const updateForm = new FormData();
     updateForm.append('name', 'Heshmat');
     updateForm.append('phone', '01559333247');
     updateForm.append('address', '123 Main St Apartment 4A, New York, NY');
+    updateForm.append('visa', '4242123412341234');
     updateForm.append('image', new Blob(['fake-image-bytes'], { type: 'image/jpeg' }), 'avatar.jpg');
 
     res = await fetch(`${baseUrl}/update-profile`, {
@@ -56,8 +62,14 @@ async function run() {
     assert.equal(res.status, 200);
     body = await res.json();
     assert.equal(body.data.name, 'Heshmat');
+    assert.equal(body.data.visa, '4242123412341234');
     assert.ok(body.data.image && body.data.image.includes('/uploads/'), 'Expected uploaded image URL');
     uploadedFiles.push(path.basename(body.data.image));
+
+    res = await fetch(`${baseUrl}/profile`, { headers: authHeader });
+    assert.equal(res.status, 200);
+    body = await res.json();
+    assert.equal(body.data.visa, '4242123412341234');
 
     // 4. GET /categories
     res = await fetch(`${baseUrl}/categories`);
@@ -199,11 +211,14 @@ async function run() {
       const fpath = path.join(__dirname, '..', 'uploads', fname);
       if (fs.existsSync(fpath)) fs.unlinkSync(fpath);
     }
-    // Restore clean seeded DB for manual Postman testing
-    if (fs.existsSync(DB_PATH)) {
-      fs.unlinkSync(DB_PATH);
+    if (existingDbBackup !== null) {
+      fs.writeFileSync(DB_PATH, existingDbBackup, 'utf8');
+    } else {
+      if (fs.existsSync(DB_PATH)) {
+        fs.unlinkSync(DB_PATH);
+      }
+      ensureDb();
     }
-    ensureDb();
   }
 }
 

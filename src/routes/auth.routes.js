@@ -19,7 +19,7 @@ const router = express.Router();
  * POST /api/register (multipart/form-data)
  */
 router.post('/register', upload.single('image'), (req, res) => {
-  const { name, email, phone, password, address } = req.body || {};
+  const { name, email, phone, password, address, visa } = req.body || {};
 
   if (!name || !email || !password) {
     return sendError(res, 'name, email, and password are required', 422);
@@ -41,6 +41,7 @@ router.post('/register', upload.single('image'), (req, res) => {
     email: normalizedEmail,
     phone: phone ? String(phone).trim() : null,
     address: address ? String(address).trim() : null,
+    visa: visa ? String(visa).trim() : null,
     image: buildImageUrl(req, req.file),
     password_hash: hashPassword(password),
     created_at: new Date().toISOString(),
@@ -104,7 +105,7 @@ router.get('/profile', requireAuth, (req, res) => {
  * POST /api/update-profile (multipart/form-data)
  */
 router.post('/update-profile', requireAuth, upload.single('image'), (req, res) => {
-  const { name, email, phone, address } = req.body || {};
+  const { name, email, phone, address, visa } = req.body || {};
   const db = readDb();
   const idx = db.users.findIndex((u) => u.id === req.user.id);
   if (idx === -1) {
@@ -126,6 +127,7 @@ router.post('/update-profile', requireAuth, upload.single('image'), (req, res) =
   if (name !== undefined) current.name = String(name).trim();
   if (phone !== undefined) current.phone = String(phone).trim();
   if (address !== undefined) current.address = String(address).trim();
+  if (visa !== undefined) current.visa = String(visa).trim() || null;
   if (req.file) {
     current.image = buildImageUrl(req, req.file);
   }

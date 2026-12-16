@@ -32,7 +32,8 @@
                     { "key": "name", "value": "Heshmat", "type": "text" },
                     { "key": "email", "value": "Heshmatmath@gmail.com", "type": "text" },
                     { "key": "phone", "value": "01559333247", "type": "text" },
-                    { "key": "address", "value": "123 Main St Apartment 4A,New York, NY ", "type": "text" }
+                    { "key": "address", "value": "123 Main St Apartment 4A,New York, NY ", "type": "text" },
+                    { "key": "visa", "value": "4242123412341234", "type": "text" }
                   ]
                 },
                 "url": { "raw": "{{local}}/update-profile", "host": ["{{local}}"], "path": ["update-profile"] }

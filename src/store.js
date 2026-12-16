@@ -46,6 +46,7 @@ function createSeedData() {
         email: 'santos@example.com',
         phone: '01000000000',
         address: '123 Main St, Cairo',
+        visa: null,
         image: null,
         password_hash: hashPassword('12345678'),
         created_at: now,
@@ -197,7 +198,7 @@ function nextId(items) {
 function sanitizeUser(user) {
   if (!user) return null;
   const { password_hash, ...safe } = user;
-  return safe;
+  return { visa: null, ...safe };
 }
 
 function formatProduct(product, userId, favorites) {
