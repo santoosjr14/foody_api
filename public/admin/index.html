@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة تحكم Foody API</title>
+  <link rel="stylesheet" href="/admin/styles.css" />
+</head>
+<body>
+  <!-- Login View -->
+  <div id="login-view" class="login-screen">
+    <form id="login-form" class="login-card">
+      <div class="brand-badge">FOODY API</div>
+      <h1>تسجيل دخول الأدمن</h1>
+      <p class="muted">أدخل بيانات لوحة التحكم لإدارة الـ API على السيرفر</p>
+      <div class="form-group">
+        <label for="login-username">اسم المستخدم</label>
+        <input id="login-username" type="text" value="admin" required autocomplete="username" />
+      </div>
+      <div class="form-group">
+        <label for="login-password">كلمة المرور</label>
+        <input id="login-password" type="password" placeholder="••••••••" required autocomplete="current-password" />
+      </div>
+      <div id="login-error" class="alert alert-danger hidden"></div>
+      <button type="submit" class="btn btn-primary btn-block">دخول</button>
+      <p class="hint">الافتراضي للتجربة: <code>admin</code> / <code>admin123456</code> (غيّر <code>ADMIN_PASSWORD</code> في Railway)</p>
+    </form>
+  </div>
+
+  <!-- Dashboard View -->
+  <div id="app-view" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-badge">FOODY API</div>
+        <span class="version-pill">Admin</span>
+      </div>
+      <nav class="nav-list" id="nav-list">
+        <button class="nav-item active" data-tab="overview">نظرة عامة</button>
+        <button class="nav-item" data-tab="products">المنتجات</button>
+        <button class="nav-item" data-tab="categories">التصنيفات</button>
+        <button class="nav-item" data-tab="options">الإضافات والخيارات</button>
+        <button class="nav-item" data-tab="orders">الطلبات</button>
+        <button class="nav-item" data-tab="users">المستخدمون</button>
+        <button class="nav-item" data-tab="backup">النسخ الاحتياطي</button>
+      </nav>
+      <div class="sidebar-footer">
+        <button id="refresh-btn" class="btn btn-ghost btn-block">تحديث البيانات</button>
+        <button id="logout-btn" class="btn btn-danger-outline btn-block">تسجيل خروج</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div id="default-pw-banner" class="alert alert-warning hidden">
+        تنبيه أمني: أنت تستخدم كلمة المرور الافتراضية. يُنصح بإضافة متغير <code>ADMIN_PASSWORD</code> في إعدادات Railway لحماية اللوحة.
+      </div>
+
+      <header class="topbar">
+        <h2 id="page-title">نظرة عامة</h2>
+        <div class="topbar-actions" id="topbar-actions"></div>
+      </header>
+
+      <section id="tab-content" class="tab-content"></section>
+    </main>
+  </div>
+
+  <!-- Modal -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">تعديل</h3>
+        <button id="modal-close" class="btn-icon" aria-label="إغلاق">✕</button>
+      </div>
+      <form id="modal-form" class="modal-body"></form>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="/admin/app.js"></script>
+</body>
+</html>

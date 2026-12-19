@@ -2,3 +2,4 @@ node_modules/
 uploads/*
 !uploads/.gitkeep
 data/db.json
+data/uploads/

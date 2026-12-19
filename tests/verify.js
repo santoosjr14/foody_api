@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const app = require('../server');
 const { ensureDb } = require('../src/store');
+const { UPLOADS_DIR } = require('../src/middleware/upload');
 
 const DB_PATH = path.join(__dirname, '..', 'data', 'db.json');
 
@@ -201,14 +202,98 @@ async function run() {
     });
     assert.equal(res.status, 201);
     body = await res.json();
-    assert.ok(body.data.token, 'Expected register to return token');
+    assert.equal(body.data.token ? true : false, true, 'Expected register to return token');
     assert.equal(body.data.email, 'sonic@gmail.com');
 
-    console.log('ALL 16 ENDPOINT CHECKS PASSED');
+    // 13. Admin Dashboard UI & Protected Admin API
+    const rootUrl = `http://127.0.0.1:${port}`;
+    res = await fetch(`${rootUrl}/admin/`);
+    assert.equal(res.status, 200);
+    const adminHtml = await res.text();
+    assert.ok(adminHtml.includes('login-form'));
+
+    // Reject unauthenticated admin calls
+    res = await fetch(`${baseUrl}/admin/stats`);
+    assert.equal(res.status, 401);
+
+    // Admin login
+    res = await fetch(`${baseUrl}/admin/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username: process.env.ADMIN_USERNAME || 'admin',
+        password: process.env.ADMIN_PASSWORD || 'admin123456',
+      }),
+    });
+    assert.equal(res.status, 200);
+    body = await res.json();
+    const adminToken = body.data?.token;
+    assert.ok(adminToken, 'Expected admin token');
+    const adminAuth = { Authorization: `Bearer ${adminToken}` };
+
+    // Stats & snapshot
+    res = await fetch(`${baseUrl}/admin/stats`, { headers: adminAuth });
+    assert.equal(res.status, 200);
+    res = await fetch(`${baseUrl}/admin/data`, { headers: adminAuth });
+    assert.equal(res.status, 200);
+
+    // Create + update + delete category
+    res = await fetch(`${baseUrl}/admin/categories`, {
+      method: 'POST',
+      headers: { ...adminAuth, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'Sides' }),
+    });
+    assert.equal(res.status, 201);
+    const catId = (await res.json()).data.id;
+
+    res = await fetch(`${baseUrl}/admin/categories/${catId}`, {
+      method: 'PUT',
+      headers: { ...adminAuth, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'Sides Updated' }),
+    });
+    assert.equal(res.status, 200);
+
+    // Create + delete product
+    res = await fetch(`${baseUrl}/admin/products`, {
+      method: 'POST',
+      headers: { ...adminAuth, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'Test Meal', price: '99.50', rating: '4.9', category_id: catId }),
+    });
+    assert.equal(res.status, 201);
+    const prodId = (await res.json()).data.id;
+
+    res = await fetch(`${baseUrl}/admin/products/${prodId}`, { method: 'DELETE', headers: adminAuth });
+    assert.equal(res.status, 200);
+    res = await fetch(`${baseUrl}/admin/categories/${catId}`, { method: 'DELETE', headers: adminAuth });
+    assert.equal(res.status, 200);
+
+    // Update order status
+    res = await fetch(`${baseUrl}/admin/orders/4`, {
+      method: 'PUT',
+      headers: { ...adminAuth, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: 'delivered' }),
+    });
+    assert.equal(res.status, 200);
+    assert.equal((await res.json()).data.status, 'delivered');
+
+    // Update user visa via admin
+    res = await fetch(`${baseUrl}/admin/users/1`, {
+      method: 'PUT',
+      headers: { ...adminAuth, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ visa: '5555123412345555' }),
+    });
+    assert.equal(res.status, 200);
+    assert.equal((await res.json()).data.visa, '5555123412345555');
+
+    // Export backup
+    res = await fetch(`${baseUrl}/admin/export`, { headers: adminAuth });
+    assert.equal(res.status, 200);
+
+    console.log('ALL API & ADMIN ENDPOINT CHECKS PASSED');
   } finally {
     server.close();
     for (const fname of uploadedFiles) {
-      const fpath = path.join(__dirname, '..', 'uploads', fname);
+      const fpath = path.join(UPLOADS_DIR, fname);
       if (fs.existsSync(fpath)) fs.unlinkSync(fpath);
     }
     if (existingDbBackup !== null) {

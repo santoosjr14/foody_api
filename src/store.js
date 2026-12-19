@@ -2,7 +2,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 
-const DATA_DIR = path.join(__dirname, '..', 'data');
+const DATA_DIR = process.env.DATA_DIR
+  ? path.resolve(process.env.DATA_DIR)
+  : process.env.RAILWAY_VOLUME_MOUNT_PATH
+    ? path.resolve(process.env.RAILWAY_VOLUME_MOUNT_PATH)
+    : path.join(__dirname, '..', 'data');
 const DB_PATH = path.join(DATA_DIR, 'db.json');
 
 /**
@@ -190,6 +194,12 @@ function writeDb(db) {
   fs.writeFileSync(DB_PATH, JSON.stringify(db, null, 2), 'utf8');
 }
 
+function resetDb() {
+  const seed = createSeedData();
+  writeDb(seed);
+  return seed;
+}
+
 function nextId(items) {
   if (!Array.isArray(items) || items.length === 0) return 1;
   return Math.max(...items.map((item) => Number(item.id) || 0)) + 1;
@@ -286,11 +296,15 @@ function sendError(res, message, status = 400) {
 }
 
 module.exports = {
+  DATA_DIR,
+  DB_PATH,
   hashPassword,
   verifyPassword,
   generateToken,
+  createSeedData,
   readDb,
   writeDb,
+  resetDb,
   ensureDb,
   nextId,
   sanitizeUser,

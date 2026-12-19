@@ -12,6 +12,18 @@ node server.js
 
 Server runs at: `http://127.0.0.1:8000/api`
 
+## Admin Dashboard
+
+Open `/admin` on your server (e.g. `https://<your-app>.up.railway.app/admin` or `http://127.0.0.1:8000/admin`).
+
+### Railway Environment Variables
+
+Set these variables in Railway before exposing publicly:
+- `ADMIN_USERNAME` (default: `admin`)
+- `ADMIN_PASSWORD` (default: `admin123456` — **change this in Railway!**)
+- `ADMIN_SECRET` (optional custom token signing secret)
+- `DATA_DIR` / `UPLOADS_DIR` (optional paths if you attach a Railway Persistent Volume)
+
 ## Pre-seeded Demo Account
 
 - **Email:** `santos@example.com`
