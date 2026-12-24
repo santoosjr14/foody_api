@@ -1,3 +1,4 @@
+
 const express = require('express');
 const {
   readDb,
@@ -13,11 +14,13 @@ const router = express.Router();
 
 function buildCartResponse(userId, db) {
   const userItems = db.cart_items.filter((c) => c.user_id === userId);
+
   if (userItems.length === 0) {
     return { id: userId, total_price: '0.00', items: [] };
   }
 
   const { resolved, grandTotal } = resolveLineItems(userItems, db);
+
   const items = (resolved || []).map((item, idx) => ({
     item_id: userItems[idx].id,
     ...item,
@@ -31,11 +34,35 @@ function buildCartResponse(userId, db) {
 }
 
 /**
+ * POST /api/cart/calculate
+ * Calculate cart prices without saving anything.
+ */
+router.post('/cart/calculate', requireAuth, (req, res) => {
+  const db = readDb();
+
+  const { resolved, error, grandTotal } = resolveLineItems(
+    req.body?.items,
+    db
+  );
+
+  if (error) {
+    return sendError(res, error, 422);
+  }
+
+  return sendSuccess(res, 'Cart price calculated', {
+    items: resolved,
+    total_price: grandTotal,
+  });
+});
+
+/**
  * POST /api/cart/add
  */
 router.post('/cart/add', requireAuth, (req, res) => {
   const db = readDb();
+
   const { resolved, error } = resolveLineItems(req.body?.items, db);
+
   if (error) {
     return sendError(res, error, 422);
   }
@@ -53,7 +80,12 @@ router.post('/cart/add', requireAuth, (req, res) => {
   }
 
   writeDb(db);
-  return sendSuccess(res, 'Items added to cart', buildCartResponse(req.user.id, db));
+
+  return sendSuccess(
+    res,
+    'Items added to cart',
+    buildCartResponse(req.user.id, db)
+  );
 });
 
 /**
@@ -61,7 +93,12 @@ router.post('/cart/add', requireAuth, (req, res) => {
  */
 router.get('/cart', requireAuth, (req, res) => {
   const db = readDb();
-  return sendSuccess(res, 'Cart retrieved', buildCartResponse(req.user.id, db));
+
+  return sendSuccess(
+    res,
+    'Cart retrieved',
+    buildCartResponse(req.user.id, db)
+  );
 });
 
 /**
@@ -70,6 +107,7 @@ router.get('/cart', requireAuth, (req, res) => {
 router.delete('/cart/remove/:id', requireAuth, (req, res) => {
   const itemId = Number(req.params.id);
   const db = readDb();
+
   const idx = db.cart_items.findIndex(
     (c) => c.id === itemId && c.user_id === req.user.id
   );
@@ -80,7 +118,12 @@ router.delete('/cart/remove/:id', requireAuth, (req, res) => {
 
   db.cart_items.splice(idx, 1);
   writeDb(db);
-  return sendSuccess(res, 'Item removed from cart', buildCartResponse(req.user.id, db));
+
+  return sendSuccess(
+    res,
+    'Item removed from cart',
+    buildCartResponse(req.user.id, db)
+  );
 });
 
 module.exports = router;
